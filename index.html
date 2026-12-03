@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShifaGo Demo App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped consumer app, fast and reassuring, Blinkit-speed with pharmacist trust
+   IDEA: the phone itself, a working quick-commerce pharmacy for Srinagar
+   PICTURE: the live phone prototype, centred; a quiet side panel explains flows
+   COLOUR and TYPE: Dal Lake blue dominant, chinar orange accent, white cards; Plus Jakarta Sans
+   LAYOUT: phone frame on desktop, full-screen app on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#e8eef4,#0b141c);--ink:light-dark(#0f1d29,#e7eef5);--mut:light-dark(#5b6b78,#93a3b0);
+--card:light-dark(#fff,#13202b);--line:light-dark(#e3e9ef,#22313d);--blue:#0d4f80;--blue2:#e6f0f8;--org:#e2582b;--ok:#138a5b;--soft:light-dark(#f4f7fa,#0f1a23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--org);outline-offset:2px}
+.wrap{display:flex;gap:48px;justify-content:center;align-items:center;min-height:100vh;padding:32px 16px}
+.side{max-width:340px}
+.side h1{font-size:40px;line-height:1.05;margin:0 0 12px;text-wrap:balance}
+.side p{color:var(--mut);margin:0 0 18px}
+.side ol{padding-left:20px;margin:0 0 18px}.side li{margin:6px 0}
+.side small{color:var(--mut);font-size:13px}
+.phone{width:390px;height:800px;border-radius:44px;background:#0b0f14;padding:12px;box-shadow:0 30px 70px rgba(13,79,128,.28);flex:none}
+.scr{position:relative;height:100%;border-radius:34px;overflow:hidden;background:var(--soft);display:flex;flex-direction:column}
+.view{flex:1;overflow-y:auto;padding-bottom:90px}
+.top{background:var(--blue);color:#fff;padding:18px 16px 16px}
+.eta{font-size:26px;font-weight:800;line-height:1.1}
+.loc{display:flex;align-items:center;gap:6px;font-size:13px;opacity:.9;margin-top:2px}
+.loc button{color:#fff;font-weight:600;text-decoration:underline;padding:0;min-height:0}
+.search{margin-top:12px;display:flex;align-items:center;gap:8px;background:#fff;color:#0f1d29;border-radius:12px;padding:0 12px}
+.search input{border:0;outline:0;flex:1;height:44px;font-size:16px;background:none;color:#0f1d29}
+.sec{padding:14px 16px 4px}
+.sec h3{margin:0 0 10px;font-size:16px}
+.banner{margin:14px 16px 0;border-radius:16px;background:linear-gradient(120deg,#e2582b,#f08a3a);color:#fff;padding:16px;position:relative;overflow:hidden}
+.banner b{font-size:20px;display:block;line-height:1.15}
+.banner span{font-size:13px;opacity:.95}
+.banner svg{position:absolute;right:-6px;bottom:-10px;opacity:.9}
+.rx{margin:12px 16px 0;background:var(--card);border:1px dashed var(--blue);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center}
+.rx .ic{width:42px;height:42px;border-radius:12px;background:var(--blue2);display:grid;place-items:center;flex:none}
+.rx b{display:block;font-size:14px}.rx span{font-size:12px;color:var(--mut)}
+.pill{background:var(--blue);color:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px;white-space:nowrap;min-height:40px}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cat{background:var(--card);border-radius:14px;padding:10px 4px;text-align:center;font-size:11.5px;font-weight:600;min-height:44px;border:2px solid transparent}
+.cat.on{border-color:var(--org)}
+.cat i{display:block;width:34px;height:34px;margin:0 auto 6px;border-radius:50%;font-style:normal;display:grid;place-items:center;font-weight:800;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.prod{background:var(--card);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:4px;position:relative}
+.prod .img{height:78px;border-radius:10px;display:grid;place-items:center;margin-bottom:4px}
+.off{position:absolute;top:8px;left:8px;background:var(--ok);color:#fff;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 6px}
+.rxb{position:absolute;top:8px;right:8px;background:#fde7de;color:#a53a15;font-size:10px;font-weight:800;border-radius:6px;padding:2px 5px}
+.prod b{font-size:13px;line-height:1.25}
+.prod .pk{font-size:11.5px;color:var(--mut)}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+.pr s{color:var(--mut);font-size:11.5px}
+.pr strong{font-size:15px;white-space:nowrap}
+.add{border:1.5px solid var(--ok);color:var(--ok);border-radius:9px;font-weight:800;font-size:13px;padding:0 12px;height:34px;min-width:64px}
+.qty{display:flex;align-items:center;background:var(--ok);color:#fff;border-radius:9px;height:34px;font-weight:800}
+.qty button{color:#fff;width:26px;height:34px;font-size:17px}
+.qty span{min-width:16px;text-align:center;font-size:13px}
+.gen{font-size:11px;color:var(--blue);font-weight:700;background:var(--blue2);border-radius:6px;padding:2px 6px;align-self:flex-start}
+.cartbar{position:absolute;left:12px;right:12px;bottom:72px;background:var(--ok);color:#fff;border-radius:14px;padding:10px 14px;display:none;align-items:center;justify-content:space-between;font-weight:700;box-shadow:0 8px 20px rgba(19,138,91,.35)}
+.cartbar.show{display:flex}
+.cartbar small{display:block;font-weight:500;opacity:.9;font-size:12px}
+.nav{position:absolute;left:0;right:0;bottom:0;height:64px;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr)}
+.nav button{font-size:11px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.nav button.on{color:var(--blue)}
+:root[data-theme=dark] .nav button.on{color:#6fb3e6}
+.nav svg{width:22px;height:22px}
+.hdr{display:flex;align-items:center;gap:10px;padding:16px;background:var(--card);border-bottom:1px solid var(--line);font-weight:800;font-size:17px}
+.hdr button{width:36px;height:36px;border-radius:10px;background:var(--soft);font-size:18px}
+.box{background:var(--card);border-radius:14px;margin:12px 16px 0;padding:14px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px}
+.row span:last-child{white-space:nowrap}
+.row.tot{border-top:1px dashed var(--line);margin-top:6px;padding-top:10px;font-weight:800;font-size:16px}
+.save{color:var(--ok);font-weight:700}
+.line{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.line .t{flex:1}.line b{font-size:13.5px;display:block}.line small{color:var(--mut);font-size:12px}
+.big{display:block;width:calc(100% - 32px);margin:14px 16px;background:var(--org);color:#fff;font-weight:800;border-radius:14px;height:52px;font-size:16px}
+.big:disabled{opacity:.45;cursor:not-allowed}
+.opt{display:flex;align-items:center;gap:10px;padding:10px;border:1.5px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer;min-height:48px}
+.opt.on{border-color:var(--blue);background:var(--blue2)}
+:root[data-theme=dark] .opt.on{background:#10304a}
+.opt input{accent-color:var(--blue)}
+.up{display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px dashed var(--blue);border-radius:12px;padding:12px;color:var(--blue);font-weight:700;cursor:pointer;margin-top:8px;min-height:48px}
+:root[data-theme=dark] .up{color:#6fb3e6}
+.up input{position:absolute;opacity:0;width:1px;height:1px}
+.okline{color:var(--ok);font-weight:700;font-size:13px;margin-top:6px}
+.warn{font-size:12.5px;color:#a53a15;background:#fde7de;border-radius:10px;padding:8px 10px;margin-top:8px}
+.map{height:250px;position:relative;background:#cfe3ef}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.timer{font-size:44px;font-weight:800;line-height:1}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;gap:10px;padding:8px 0;color:var(--mut);font-size:14px}
+.steps li i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;margin-top:1px}
+.steps li.done{color:var(--ink)}.steps li.done i{background:var(--ok);border-color:var(--ok)}
+.steps li.now{color:var(--ink);font-weight:700}.steps li.now i{border-color:var(--org);background:#fde7de}
+.toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-80px);background:#0f1d29;color:#fff;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:600;transition:transform .25s;z-index:5;white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
+.empty{text-align:center;color:var(--mut);padding:50px 24px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:12.5px;font-weight:600;min-height:36px}
+.note{font-size:11.5px;color:var(--mut);text-align:center;padding:10px 16px}
+@media(max-width:860px){.side{display:none}.wrap{padding:0;min-height:100vh}.phone{width:100%;height:100vh;height:100dvh;border-radius:0;padding:0;box-shadow:none}.scr{border-radius:0}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="side">
+    <h1>ShifaGo: Srinagar's medicines in minutes</h1>
+    <p>A clickable demo of the customer app. Tap through it the way a patient would.</p>
+    <ol>
+      <li>Change the locality at the top to see the nearest hub and delivery time.</li>
+      <li>Search or pick a category, add items, and try the cheaper generic option.</li>
+      <li>Add a prescription-only medicine: checkout asks for an Rx upload or a doctor call.</li>
+      <li>Place the order and watch the live tracking countdown.</li>
+    </ol>
+    <small>Product prices and hubs are sample data for the pitch. The name ShifaGo is a placeholder.</small>
+  </div>
+  <div class="phone"><div class="scr" id="scr">
+    <div class="toast" id="toast"></div>
+    <div class="view" id="view"></div>
+    <div class="cartbar" id="cartbar" role="button" tabindex="0"></div>
+    <nav class="nav" id="nav"></nav>
+  </div></div>
+</div>
+<script>
+{
+const AREAS=[
+ {n:'Rajbagh',pin:'190008',hub:'Rajbagh hub',m:9},{n:'Lal Chowk',pin:'190001',hub:'Rajbagh hub',m:11},
+ {n:'Hyderpora',pin:'190014',hub:'Hyderpora hub',m:8},{n:'Bemina',pin:'190018',hub:'Hyderpora hub',m:13},
+ {n:'Soura',pin:'190011',hub:'Soura hub',m:10},{n:'Hazratbal',pin:'190006',hub:'Soura hub',m:14},
+ {n:'Jawahar Nagar',pin:'190008',hub:'Rajbagh hub',m:10},{n:'Nowgam',pin:'190015',hub:'Hyderpora hub',m:15}];
+const CATS=[['all','All','#0d4f80'],['fever','Fever & pain','#e2582b'],['cold','Winter care','#3a7bd5'],['diab','Diabetes','#7b4bb7'],
+ ['bp','BP & heart','#c23b4e'],['baby','Baby care','#d08a1e'],['vit','Vitamins','#138a5b'],['aid','First aid','#5b6b78']];
+const P=[
+ {id:1,n:'Paracetamol 650 tablet',b:'Dolo 650',pk:'Strip of 15',c:'fever',mrp:34,pr:27,rx:0,col:'#e9f1fb'},
+ {id:2,n:'Cetirizine 10 mg',b:'Generic',pk:'Strip of 10',c:'cold',mrp:22,pr:12,rx:0,col:'#eef6f0',gen:1},
+ {id:3,n:'Steam inhaler + Vicks',b:'Combo',pk:'1 unit',c:'cold',mrp:399,pr:279,rx:0,col:'#fff1e8'},
+ {id:4,n:'Metformin 500 SR',b:'Glycomet',pk:'Strip of 20',c:'diab',mrp:56,pr:44,rx:1,col:'#f3ecfb',alt:5},
+ {id:5,n:'Metformin 500 SR',b:'Generic',pk:'Strip of 20',c:'diab',mrp:28,pr:18,rx:1,col:'#eef6f0',gen:1},
+ {id:6,n:'Glucometer test strips',b:'Accu-Chek Active',pk:'50 strips',c:'diab',mrp:1250,pr:899,rx:0,col:'#f3ecfb'},
+ {id:7,n:'Telmisartan 40 mg',b:'Telma 40',pk:'Strip of 15',c:'bp',mrp:240,pr:192,rx:1,col:'#fbecee',alt:8},
+ {id:8,n:'Telmisartan 40 mg',b:'Generic',pk:'Strip of 15',c:'bp',mrp:95,pr:62,rx:1,col:'#eef6f0',gen:1},
+ {id:9,n:'BP monitor, upper arm',b:'Omron',pk:'1 device',c:'bp',mrp:2799,pr:1999,rx:0,col:'#fbecee'},
+ {id:10,n:'Baby diapers, M',b:'Pampers',pk:'Pack of 56',c:'baby',mrp:1299,pr:899,rx:0,col:'#fdf3e1'},
+ {id:11,n:'Paediatric fever syrup',b:'Calpol 250',pk:'60 ml',c:'baby',mrp:52,pr:44,rx:0,col:'#fdf3e1'},
+ {id:12,n:'Vitamin D3 60K',b:'Generic',pk:'4 capsules',c:'vit',mrp:140,pr:79,rx:0,col:'#eef6f0',gen:1},
+ {id:13,n:'Multivitamin',b:'Supradyn',pk:'Strip of 15',c:'vit',mrp:65,pr:55,rx:0,col:'#eef6f0'},
+ {id:14,n:'Crepe bandage + gauze',b:'First-aid kit',pk:'1 kit',c:'aid',mrp:299,pr:199,rx:0,col:'#eef1f4'},
+ {id:15,n:'Amoxicillin 500 mg',b:'Generic',pk:'Strip of 10',c:'fever',mrp:110,pr:72,rx:1,col:'#e9f1fb',gen:1},
+ {id:16,n:'Cold-cream & lip balm',b:'Winter pack',pk:'2 items',c:'cold',mrp:350,pr:249,rx:0,col:'#fff1e8'}];
+const S={tab:'home',scr:'home',cat:'all',q:'',area:0,cart:{},rx:null,doc:false,pay:'upi',order:null};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=n=>'₹'+n.toLocaleString('en-IN');
+const byId=id=>P.find(p=>p.id===id);
+const items=()=>Object.entries(S.cart).filter(([,q])=>q>0).map(([id,q])=>({p:byId(+id),q}));
+const pct=p=>Math.round((1-p.pr/p.mrp)*100);
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),1800)}
+const pill=(svg)=>`<svg viewBox="0 0 60 40" width="58" height="40"><rect x="6" y="10" width="48" height="20" rx="10" fill="${svg}"/><rect x="30" y="10" width="24" height="20" rx="10" fill="#fff" opacity=".85"/><line x1="30" y1="10" x2="30" y2="30" stroke="#0003"/></svg>`;
+const ctrl=p=>{const q=S.cart[p.id]||0;return q?`<div class="qty"><button data-dec="${p.id}" aria-label="Remove one">−</button><span>${q}</span><button data-inc="${p.id}" aria-label="Add one">+</button></div>`:`<button class="add" data-inc="${p.id}">ADD</button>`};
+const card=p=>{const c=CATS.find(c=>c[0]===p.c)[2];return `<div class="prod">${pct(p)>0?`<span class="off">${pct(p)}% OFF</span>`:''}${p.rx?'<span class="rxb">Rx</span>':''}
+ <div class="img" style="background:${p.col}">${pill(c)}</div><b>${esc(p.n)}</b><span class="pk">${esc(p.b)} · ${esc(p.pk)}</span>
+ ${p.alt?`<button class="gen" data-alt="${p.alt}">Generic saves ${rs(p.pr-byId(p.alt).pr)}</button>`:''}
+ <div class="pr"><div><strong>${rs(p.pr)}</strong> <s>${rs(p.mrp)}</s></div>${ctrl(p)}</div></div>`};
+function bill(){const it=items();const mrp=it.reduce((a,x)=>a+x.p.mrp*x.q,0),sub=it.reduce((a,x)=>a+x.p.pr*x.q,0);
+ const del=sub>=299||!sub?0:25,night=new Date().getHours()>=23||new Date().getHours()<6?15:0;return{it,mrp,sub,del,night,tot:sub+del+night,save:mrp-sub,rx:it.some(x=>x.p.rx)}}
+function home(){const a=AREAS[S.area];const list=P.filter(p=>(S.cat==='all'||p.c===S.cat)&&(!S.q||(p.n+' '+p.b).toLowerCase().includes(S.q.toLowerCase())));
+ return `<div class="top"><div class="eta">Delivery in ${a.m} minutes</div>
+ <div class="loc">Home · ${esc(a.n)}, Srinagar ${a.pin} · <button id="chg">Change</button></div>
+ <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b6b78" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+ <input id="q" placeholder="Search medicines, e.g. Dolo, metformin" value="${esc(S.q)}" aria-label="Search"></label></div>
+ ${S.q?'':`<div class="banner"><b>Up to 45% off on generics</b><span>Plus free delivery above ₹299 · First order code FIRSTDOSE</span>
+ <svg width="90" height="70" viewBox="0 0 90 70"><path d="M45 6c6 10 20 8 22 20 10 0 16 10 12 18 8 6 2 20-8 18-2 8-14 10-20 4-6 6-18 4-20-4-10 2-16-12-8-18-4-8 2-18 12-18 2-12 16-10 22-20z" fill="#fff" opacity=".25"/></svg></div>
+ <div class="rx"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0d4f80" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></div>
+ <div style="flex:1"><b>Order with a prescription</b><span>Upload a photo, our pharmacist builds your cart</span></div><button class="pill" data-go="rx">Upload</button></div>`}
+ <div class="sec"><h3>Shop by need</h3><div class="cats">${CATS.map(c=>`<button class="cat ${S.cat===c[0]?'on':''}" data-cat="${c[0]}"><i style="background:${c[2]}">${c[1][0]}</i>${c[1]}</button>`).join('')}</div></div>
+ <div class="sec"><h3>${S.q?`Results for “${esc(S.q)}”`:S.cat==='all'?'Best prices in '+esc(a.n):CATS.find(c=>c[0]===S.cat)[1]}</h3>
+ ${list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty">No match. Upload your prescription and our pharmacist will find it.</div>`}</div>
+ <p class="note">Sample catalogue and prices for the demo. Prescription medicines are dispensed only after a pharmacist checks a valid prescription.</p>`}
+function areaPick(){return `<div class="hdr"><button data-go="home" aria-label="Back">←</button>Choose your locality</div>
+ <div class="box">${AREAS.map((a,i)=>`<label class="opt ${S.area===i?'on':''}"><input type="radio" name="ar" value="${i}" ${S.area===i?'checked':''}>
+ <div style="flex:1"><b>${esc(a.n)}</b> <small style="color:var(--mut)">${a.pin}</small><br><small style="color:var(--mut)">Served from ${a.hub}</small></div><b>${a.m} min</b></label>`).join('')}</div>
+ <p class="note">Launch zone: 3 hubs covering central Srinagar. More localities open as order density grows.</p>`}
+function cart(){const b=bill();if(!b.it.length)return `<div class="hdr">Your cart</div><div class="empty">Your cart is empty.<br><br><button class="pill" data-go="home">Browse medicines</button></div>`;
+ return `<div class="hdr"><button data-go="home" aria-label="Back">←</button>Your cart</div>
+ <div class="box" style="background:var(--blue2);color:#0d4f80;font-weight:700">Arriving in ${AREAS[S.area].m} minutes from ${AREAS[S.area].hub}</div>
+ <div class="box">${b.it.map(x=>`<div class="line"><div class="t"><b>${esc(x.p.n)}${x.p.rx?' <span class="rxb" style="position:static">Rx</span>':''}</b><small>${esc(x.p.b)} · ${esc(x.p.pk)}</small>
+ ${x.p.alt&&!S.cart[x.p.alt]?`<br><button class="gen" data-swap="${x.p.id}">Swap to generic, save ${rs((x.p.pr-byId(x.p.alt).pr)*x.q)}</button>`:''}</div>
+ <div style="text-align:right"><strong>${rs(x.p.pr*x.q)}</strong><br>${ctrl(x.p)}</div></div>`).join('')}</div>
+ ${b.rx?`<div class="box"><b>Prescription needed</b><div class="warn">Your cart has prescription-only medicines. Upload a valid prescription, or book a free call with our partner doctor.</div>
+ <label class="up"><input type="file" id="rxf" accept="image/*,.pdf">${S.rx?'Replace prescription':'Upload prescription photo'}</label>
+ ${S.rx?`<div class="okline">✓ ${esc(S.rx)} attached, pharmacist will verify</div>`:''}
+ <label class="opt ${S.doc?'on':''}"><input type="checkbox" id="doc" ${S.doc?'checked':''}><div><b>Free doctor call</b><br><small style="color:var(--mut)">A registered doctor calls you before dispatch</small></div></label></div>`:''}
+ <div class="box"><b>Bill details</b>
+ <div class="row"><span>Item total (MRP)</span><span>${rs(b.mrp)}</span></div>
+ <div class="row save"><span>Discount on MRP</span><span>− ${rs(b.save)}</span></div>
+ <div class="row"><span>Delivery fee</span><span>${b.del?rs(b.del):'<span class="save">FREE</span>'}</span></div>
+ ${b.night?`<div class="row"><span>Night surcharge</span><span>${rs(b.night)}</span></div>`:''}
+ <div class="row tot"><span>To pay</span><span>${rs(b.tot)}</span></div>
+ <div class="save" style="font-size:13px;margin-top:4px">You save ${rs(b.save)} on this order</div></div>
+ <div class="box"><b>Pay with</b>${[['upi','UPI (GPay, PhonePe, Paytm)'],['cod','Cash on delivery'],['card','Card']].map(o=>`<label class="opt ${S.pay===o[0]?'on':''}"><input type="radio" name="pay" value="${o[0]}" ${S.pay===o[0]?'checked':''}>${o[1]}</label>`).join('')}</div>
+ <button class="big" id="place" ${b.rx&&!S.rx&&!S.doc?'disabled':''}>Place order · ${rs(b.tot)}</button>
+ ${b.rx&&!S.rx&&!S.doc?'<p class="note">Add a prescription or choose the doctor call to continue.</p>':''}`}
+function rxPage(){return `<div class="hdr"><button data-go="home" aria-label="Back">←</button>Order with prescription</div>
+ <div class="box"><b>How it works</b><ul class="steps" style="margin-top:6px"><li class="done"><i></i>Upload a clear photo of your prescription</li><li class="done"><i></i>Our licensed pharmacist reads it and builds your cart</li><li class="done"><i></i>You confirm, pay, and get it in minutes</li></ul>
+ <label class="up"><input type="file" id="rxf2" accept="image/*,.pdf">${S.rx?'Replace prescription':'Choose photo or PDF'}</label>
+ ${S.rx?`<div class="okline">✓ ${esc(S.rx)} received. A pharmacist will call you within 5 minutes.</div>`:''}</div>
+ <div class="box"><b>No prescription?</b><p style="margin:6px 0 0;font-size:14px;color:var(--mut)">Book a free call with a registered doctor. If medicine is needed, they issue an e-prescription and we deliver.</p>
+ <button class="big" style="width:100%;margin:12px 0 0;background:var(--blue)" id="bookdoc">Book free doctor call</button></div>`}
+function track(){const o=S.order;if(!o)return `<div class="hdr">Orders</div><div class="empty">No orders yet.</div>`;
+ const left=Math.max(0,o.end-Date.now()),m=Math.floor(left/60000),s=Math.floor(left%60000/1000),T=o.end-o.start,f=Math.min(1,1-left/T);
+ const st=['Order confirmed','Pharmacist verified prescription','Packed at '+o.hub,'Rider on the way','Delivered'];const k=left===0?4:f<.12?1:f<.3?2:3;
+ const x=40+f*260,y=190-f*120;
+ return `<div class="hdr">Order #${o.no}</div>
+ <div class="map"><svg viewBox="0 0 340 250" preserveAspectRatio="xMidYMid slice"><rect width="340" height="250" fill="#dbe9f2"/>
+ <path d="M200 40c40-10 90 10 110 50 15 30-5 60-40 60-30 0-50-20-70-30-25-12-40-70 0-80z" fill="#9ccbe4"/><text x="236" y="100" font-size="12" fill="#2d6a8f" font-weight="700">Dal Lake</text>
+ <path d="M0 200C80 180 120 215 200 195S300 215 340 205" stroke="#9ccbe4" stroke-width="12" fill="none"/><text x="270" y="234" font-size="11" fill="#2d6a8f">Jhelum</text>
+ <path d="M40 190C110 175 160 150 190 120S270 80 300 70" stroke="#0d4f80" stroke-width="4" stroke-dasharray="7 6" fill="none"/>
+ <circle cx="40" cy="190" r="9" fill="#0d4f80"/><text x="14" y="216" font-size="11" font-weight="700" fill="#0f1d29">${esc(o.hub)}</text>
+ <circle cx="300" cy="70" r="10" fill="#e2582b"/><circle cx="300" cy="70" r="4" fill="#fff"/><text x="258" y="52" font-size="11" font-weight="700" fill="#0f1d29">You, ${esc(o.area)}</text>
+ <g transform="translate(${x},${y})"><circle r="15" fill="#fff" stroke="#138a5b" stroke-width="3"/><path d="M-7 3h14M-4-4h8l3 7h-14z" stroke="#138a5b" stroke-width="2" fill="none"/></g></svg></div>
+ <div class="box" style="display:flex;justify-content:space-between;align-items:center"><div><small style="color:var(--mut)">${k===4?'Delivered':'Arriving in'}</small><div class="timer">${k===4?'Done':m+':'+String(s).padStart(2,'0')}</div></div>
+ <div style="text-align:right"><b>${esc(o.rider)}</b><br><small style="color:var(--mut)">Your rider · ${o.otp} is your delivery OTP</small></div></div>
+ <div class="box"><ul class="steps">${st.map((t,i)=>`<li class="${i<k||k===4?'done':i===k?'now':''}"><i></i>${esc(t)}</li>`).join('')}</ul></div>
+ <div class="box"><div class="row"><span>${o.n} items · ${o.pay}</span><b>${rs(o.tot)}</b></div><div class="row save"><span>You saved</span><span>${rs(o.save)}</span></div></div>
+ <p class="note">Demo timer runs faster than real life: about 1 minute end to end.</p>`}
+function account(){return `<div class="hdr">Account</div><div class="box"><b>Demo user</b><br><small style="color:var(--mut)">+91 ••••• ••210 · ${esc(AREAS[S.area].n)}</small></div>
+ <div class="box">${[['Saved prescriptions','Reorder monthly medicines in one tap'],['Refill reminders','We remind you before BP or sugar medicines run out'],['Family profiles','Order for parents and kids from one account'],['Help, 24×7','Talk to a pharmacist any time']].map(r=>`<div class="line"><div class="t"><b>${r[0]}</b><small>${r[1]}</small></div><span>›</span></div>`).join('')}</div>`}
+const NAV=[['home','Home','<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>'],['rx','Prescription','<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6"/>'],['track','Orders','<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>'],['acct','Account','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>']];
+function render(keepScroll){const v=$('view'),top=v.scrollTop;
+ v.innerHTML=({home,area:areaPick,cart,rx:rxPage,track,acct:account})[S.scr]();
+ if(!keepScroll)v.scrollTop=0;else v.scrollTop=top;
+ $('nav').innerHTML=NAV.map(n=>`<button class="${S.tab===n[0]?'on':''}" data-tab="${n[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${n[2]}</svg>${n[1]}</button>`).join('');
+ const b=bill(),cb=$('cartbar');cb.classList.toggle('show',b.it.length>0&&S.scr==='home');
+ cb.innerHTML=`<div>${b.it.reduce((a,x)=>a+x.q,0)} items · ${rs(b.sub)}<small>Saving ${rs(b.save)}</small></div><span>View cart ›</span>`;
+ const q=$('q');if(q){q.oninput=e=>{S.q=e.target.value;const pos=e.target.selectionStart;render(true);const n=$('q');n.focus();n.setSelectionRange(pos,pos)}}}
+function go(s){S.scr=s;S.tab=s==='cart'||s==='area'?S.tab:s;render()}
+function fileIn(e){const f=e.target.files[0];if(f){S.rx=f.name;toast('Prescription uploaded');render(true)}}
+$('scr').addEventListener('click',e=>{const t=e.target.closest('button,[data-go],.cartbar');if(!t)return;const d=t.dataset;
+ if(d.inc){S.cart[d.inc]=(S.cart[d.inc]||0)+1;if(S.cart[d.inc]===1)toast('Added to cart');render(true)}
+ else if(d.dec){S.cart[d.dec]--;render(true)}
+ else if(d.cat){S.cat=d.cat;S.q='';render(true)}
+ else if(d.alt){S.cart[d.alt]=(S.cart[d.alt]||0)+1;toast('Generic added, same salt, lower price');render(true)}
+ else if(d.swap){const p=byId(+d.swap),q=S.cart[p.id];S.cart[p.alt]=(S.cart[p.alt]||0)+q;S.cart[p.id]=0;toast('Swapped to generic');render(true)}
+ else if(d.go)go(d.go);else if(d.tab)go(d.tab);
+ else if(t.id==='chg')go('area');else if(t.classList.contains('cartbar'))go('cart');
+ else if(t.id==='bookdoc'){S.doc=true;toast('Doctor will call you in 10 minutes')}
+ else if(t.id==='place'){const b=bill(),a=AREAS[S.area],now=Date.now();
+  S.order={no:'SG'+String(now).slice(-5),start:now,end:now+60000,hub:a.hub,area:a.n,n:b.it.reduce((s,x)=>s+x.q,0),tot:b.tot,save:b.save,pay:{upi:'UPI',cod:'Cash',card:'Card'}[S.pay],rider:'Faisal M.',otp:String(1000+now%9000)};
+  S.cart={};S.rx=null;S.doc=false;S.tab='track';S.scr='track';render();toast('Order placed')}});
+$('cartbar').addEventListener('keydown',e=>{if(e.key==='Enter')go('cart')});
+$('scr').addEventListener('change',e=>{const t=e.target;
+ if(t.name==='ar'){S.area=+t.value;toast('Delivering to '+AREAS[S.area].n);go('home')}
+ else if(t.name==='pay'){S.pay=t.value;render(true)}
+ else if(t.id==='doc'){S.doc=t.checked;render(true)}
+ else if(t.id==='rxf'||t.id==='rxf2')fileIn(e)});
+setInterval(()=>{if(S.scr==='track'&&S.order&&Date.now()<S.order.end+1500)render(true)},1000);
+render();
+}
+</script>
+</body>
+</html>
